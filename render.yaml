@@ -1,0 +1,30 @@
+# One-click deploy on Render: New + > Blueprint > pick this repo.
+services:
+  - type: web
+    name: yugkrit
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --preload --workers 2 --timeout 60 --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: yugkrit-db
+          property: connectionString
+      # DEMO SETTINGS. Remove both lines once you have real WhatsApp OTP credentials.
+      # console = the OTP is shown on screen instead of being sent. AUTO_SEED = create demo accounts.
+      - key: WHATSAPP_PROVIDER
+        value: console
+      - key: AUTO_SEED
+        value: "1"
+
+databases:
+  - name: yugkrit-db
+    plan: free
